@@ -109,7 +109,7 @@ persist.radio.capability.iccid  u:object_r:m5c_iccid_prop:s0 exact string
 gsm.serial              u:object_r:m5c_iccid_prop:s0 exact string
 
 # IMS service: its knobs and the P-era vendor IMS names it reads.
-persist.forge.                  u:object_r:m5c_forge_prop:s0
+persist.vendor.ims_service.                  u:object_r:m5c_imsservice_prop:s0
 persist.vendor.mtk              u:object_r:m5c_ims_vendor_prop:s0
 persist.vendor.ims              u:object_r:m5c_ims_vendor_prop:s0
 persist.vendor.mims_support     u:object_r:m5c_ims_vendor_prop:s0

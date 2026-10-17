@@ -11,7 +11,7 @@ cc_library_shared {
     vendor: true,
     relative_install_path: "hw",
     compile_multilib: "both",
-    srcs: ["forge_hwc.c"],
+    srcs: ["hwcomposer.c"],
     local_include_dirs: ["."],
     header_libs: ["libhardware_headers"],
     shared_libs: [

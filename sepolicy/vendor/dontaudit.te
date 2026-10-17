@@ -38,7 +38,7 @@ dontaudit { hal_bluetooth_default hal_camera_default } block_device:dir search;
 
 # mtkmal and the OMX service (mediacodec) look up
 # MTK debug names outside any vendor prefix (default_prop, see above; none of
-# them exists here), and ForgeImsService (radio) one more unlabeled vendor.*
+# them exists here), and MtkImsService (radio) one more unlabeled vendor.*
 # name and the WifiOffload service "wfo", absent with WFC off.  Denied, each
 # lookup returns the empty default it gets today.
 dontaudit { mtkmal mediacodec } default_prop:file r_file_perms;

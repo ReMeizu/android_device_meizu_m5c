@@ -18,20 +18,20 @@ $(call inherit-product, device/meizu/m5c/device.mk)
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
 # IMS service (com.mediatek.ims), built for the Marshmallow vendor
-# (FORGE_IMS_VENDOR_GEN in BoardConfig.mk). vendor/forge/ims must be a real
+# (IMS_VENDOR_GEN in BoardConfig.mk). device/meizu/common/ims must be a real
 # directory: soong's finder skips symlinked directories.
-ifeq ($(wildcard vendor/forge/ims/forge-ims.mk),)
-  $(error m5c: vendor/forge/ims is missing; check out ForgeImsService (vendor/forge/ims) there)
+ifeq ($(wildcard device/meizu/common/ims/ims.mk),)
+  $(error m5c: device/meizu/common/ims is missing; sync device/meizu/common)
 endif
-ifneq ($(shell readlink -f vendor/forge/ims),$(shell readlink -f .)/vendor/forge/ims)
-  $(error m5c: vendor/forge/ims is or sits under a symlink; soong's finder skips symlinked directories, so ForgeImsService would silently vanish. Use a real clone)
+ifneq ($(shell readlink -f device/meizu/common/ims),$(shell readlink -f .)/device/meizu/common/ims)
+  $(error m5c: device/meizu/common/ims is or sits under a symlink; soong's finder skips symlinked directories, so MtkImsService would silently vanish. Use a real clone)
 endif
 # Without the Marshmallow variant the IMS requests would be numbered for
 # Nougat, which means different requests on this rild-ims.
-ifeq ($(wildcard vendor/forge/ims/forge-src-m/com/mediatek/ims/ForgeVendorGen.java),)
-  $(error m5c: vendor/forge/ims has no forge-src-m (Marshmallow vendor); use the ForgeImsService branch m5c-volte)
+ifeq ($(wildcard device/meizu/common/ims/src-m/com/mediatek/ims/VendorGen.java),)
+  $(error m5c: device/meizu/common/ims has no src-m (Marshmallow vendor); update device/meizu/common)
 endif
-$(call inherit-product, vendor/forge/ims/forge-ims.mk)
+$(call inherit-product, device/meizu/common/ims/ims.mk)
 
 PRODUCT_NAME := lineage_m5c
 PRODUCT_DEVICE := m5c

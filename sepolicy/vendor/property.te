@@ -23,9 +23,9 @@ vendor_internal_prop(m5c_mal_prop)
 # (modem.te).  Restricted so core domains keep reading them as before.
 vendor_restricted_prop(m5c_modem_svc_prop)
 vendor_internal_prop(m5c_iccid_prop)
-# IMS service knobs (persist.forge.*) and the vendor IMS switches it reads;
+# IMS service knobs (persist.vendor.ims_service.*) and the vendor IMS switches it reads;
 # read by radio, a core domain, hence restricted.
-vendor_restricted_prop(m5c_forge_prop)
+vendor_restricted_prop(m5c_imsservice_prop)
 vendor_restricted_prop(m5c_ims_vendor_prop)
 
 # Platform-identity MTK flags (ro.mtk_*): read by every vendor process.

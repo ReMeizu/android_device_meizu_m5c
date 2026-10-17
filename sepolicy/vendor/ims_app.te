@@ -7,8 +7,8 @@ unix_socket_connect(radio, rild_ims, rild)
 # mtkmal's listeners (init.m5c.volte.rc).
 unix_socket_connect(radio, mtkmal, mtkmal)
 
-# persist.forge.* knobs, the vendor IMS switches, and init.svc.volte_imcb
+# persist.vendor.ims_service.* knobs, the vendor IMS switches, and init.svc.volte_imcb
 # (polled before the modem kick); property_contexts.
-get_prop(radio, m5c_forge_prop)
+get_prop(radio, m5c_imsservice_prop)
 get_prop(radio, m5c_ims_vendor_prop)
 get_prop(radio, m5c_volte_svc_prop)

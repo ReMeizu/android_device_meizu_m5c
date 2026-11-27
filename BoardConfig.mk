@@ -85,16 +85,18 @@ BOARD_KERNEL_CMDLINE := bootopt=64S3,32N2,64N2 androidboot.hardware=mt6735 andro
 
 # Partitions
 # boot 16 MiB, recovery 32 MiB, custom (/vendor) 512 MiB, system 2560 MiB.
-# The system image is limited to 1936 MiB. /cache is not mounted.
+# The system image is limited to 1936 MiB. /cache is recoveryonly in fstab.
 BOARD_BOOTIMAGE_PARTITION_SIZE := 16777216
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 33554432
 BOARD_SYSTEMIMAGE_PARTITION_SIZE := 2030043136
 BOARD_USERDATAIMAGE_PARTITION_SIZE := 12831948800
+BOARD_CACHEIMAGE_PARTITION_SIZE := 419430400
 BOARD_FLASH_BLOCK_SIZE := 131072
 
 TARGET_USERIMAGES_USE_EXT4 := true
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
 
 # A-only. fastboot cannot write partitions on this device; install from
 # recovery.

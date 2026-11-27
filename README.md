@@ -29,7 +29,7 @@ Device tree for the Meizu M5c for LineageOS 20.0.
 repo init -u https://github.com/LineageOS/android.git -b lineage-20.0 --git-lfs
 mkdir -p .repo/local_manifests
 curl -L -o .repo/local_manifests/meizu_m5c.xml \
-  https://raw.githubusercontent.com/nomorecoolnicknames/android_local_manifests_meizu/lineage-20.0/meizu_m5c.xml
+  https://raw.githubusercontent.com/ReMeizu/android_local_manifests_meizu/lineage-20.0/meizu_m5c.xml
 repo sync -c
 source build/envsetup.sh
 breakfast m5c
@@ -38,11 +38,11 @@ brunch m5c
 
 Also required:
 
-- Vendor blobs: [android_vendor_meizu_m5c](https://github.com/nomorecoolnicknames/android_vendor_meizu_m5c) `lineage-20.0` at `vendor/meizu/m5c`.
-- Kernel: [android_kernel_meizu_m5c](https://github.com/nomorecoolnicknames/android_kernel_meizu_m5c) `lineage-20.0` at `kernel/meizu/m5c`, built with `m5c_defconfig`.
+- Vendor blobs: [android_vendor_meizu_m5c](https://github.com/ReMeizu/android_vendor_meizu_m5c) `lineage-20.0` at `vendor/meizu/m5c`.
+- Kernel: [android_kernel_meizu_m5c](https://github.com/ReMeizu/android_kernel_meizu_m5c) `lineage-20.0` at `kernel/meizu/m5c`, built with `m5c_defconfig`.
   A boot image with this kernel was tested on the phone.
 - Platform patches: `device/meizu/common` (android_device_meizu_common) applies them on `source build/envsetup.sh`.
-- The IMS service (MtkImsService) will be provided by device/meizu/common/ims; until it is published the build stops with an error.
+- IMS service: provided by `device/meizu/common/ims` (`MtkImsService`) in [android_device_meizu_common](https://github.com/ReMeizu/android_device_meizu_common).
 
 Restricted vendor libraries and firmware are separate inputs with their own licenses.
 

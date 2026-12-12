@@ -28,7 +28,7 @@ Device tree for the Meizu M5c for LineageOS 20.0.
 ```sh
 repo init -u https://github.com/LineageOS/android.git -b lineage-20.0 --git-lfs
 mkdir -p .repo/local_manifests
-curl -L -o .repo/local_manifests/meizu_m5c.xml \
+curl -fsSL -o .repo/local_manifests/meizu_m5c.xml \
   https://raw.githubusercontent.com/ReMeizu/android_local_manifests_meizu/lineage-20.0/meizu_m5c.xml
 repo sync -c
 source build/envsetup.sh

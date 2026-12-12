@@ -9,8 +9,8 @@ EXP=$2
 
 # Details go to stderr so they show up in the build log unchanged; stdout
 # gets a short marker that BoardConfig turns into $(error).
-[ -f "$IMG" ] || { echo "ЯДРО НЕ НАЙДЕНО: $IMG" >&2; echo "prebuilt-kernel: ЯДРА НЕТ, см. подробности выше"; exit 0; }
-[ -f "$EXP" ] || { echo "НЕТ ФАЙЛА ОЖИДАНИЙ: $EXP" >&2; echo "prebuilt-kernel: НЕТ ФАЙЛА ОЖИДАНИЙ, см. подробности выше"; exit 0; }
+[ -f "$IMG" ] || { echo "Missing file: $IMG" >&2; echo "prebuilt-kernel: missing input"; exit 0; }
+[ -f "$EXP" ] || { echo "Missing file: $EXP" >&2; echo "prebuilt-kernel: missing input"; exit 0; }
 
 want_md5=$(awk '$1=="MD5"{print $2}' "$EXP")
 have_md5=$(md5sum "$IMG" | cut -d' ' -f1)
@@ -28,21 +28,17 @@ if i >= 0:
     except Exception:
         pass
 m = re.search(rb'Linux version [0-9][^\x00]{0,120}', raw)
-print(m.group(0).decode('utf-8', 'replace') if m else 'версию извлечь не удалось')
+print(m.group(0).decode('utf-8', 'replace') if m else 'version unavailable')
 PY
 )
 
 cat >&2 <<MSG
-ЯДРО В prebuilt-lane УСТАРЕЛО ИЛИ ПОДМЕНЕНО.
-  файл:    $IMG
-  ожидаем: $want_md5
-           $want_ver
-  найдено: $have_md5
-           $have_ver
-Что делать: собрать ядро из worktree k49-worktrees/piedisp (ветка pie-disp;
-из pie-config собирать НЕЛЬЗЯ — там потерян SMI-фикс smi_legacy.c/mmsys_config),
-затем сложить gzip -n -9 от arch/arm64/boot/Image с байт-в-байт стоковым DTB
-captures/20260817-los-first-boot/dtb_stock.dtb (69427 Б) и положить сюда,
-обновив $EXP.  Готовый помощник: tools/los16_repack_boot_kernel.sh.
+Kernel does not match $EXP
+  file:     $IMG
+  expected: $want_md5  $want_ver
+  found:    $have_md5  $have_ver
+Use the M5c kernel with its matching stock device tree and SMI configuration.
+Update the expected digest only after verifying the replacement image.
+Matching the digest identifies the image but does not establish that it boots.
 MSG
-echo "prebuilt-kernel: ядро не совпадает с ожидаемым ($have_md5 вместо $want_md5), см. подробности выше"
+echo "prebuilt-kernel: unexpected MD5 ($have_md5 instead of $want_md5)"

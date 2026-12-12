@@ -35,4 +35,4 @@ breakfast m5c
 brunch m5c
 ```
 
-Project overview: https://github.com/nomorecoolnicknames/remeizu
+Project overview: https://github.com/ReMeizu

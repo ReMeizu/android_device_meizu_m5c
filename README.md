@@ -14,11 +14,13 @@ Device tree for the Meizu M5c for LineageOS 20.0.
 
 ## Status
 
-- Display and touch: working
+Latest build: [2026-12-20](https://github.com/ReMeizu/remeizu-releases/releases/tag/m5c-lineage-20.0-20261220).
+
+- Display and touch: working. The kernel supports both touch controllers used in this phone, Goodix GT9xx and FocalTech
 - Cameras: rear and front take photos
 - Mobile network: LTE data, SMS sending, USSD and outgoing calls working; SMS receiving and incoming calls untested
 - VoLTE: off until the IMS stack starts on its own (with the IMS properties on and IMS not running, the MediaTek RIL blocks every request)
-- Wi-Fi: scanning works; association untested. Bluetooth: turns on; pairing and audio untested
+- Wi-Fi: scanning works; association untested. Bluetooth: turns on; the 2026-12-20 build enables the profiles and fixes a crash during pairing; audio untested
 - Sensors (20 registered), Power HAL and thermal HAL: working; GPS fix untested
 - Audio: output partially working, listening untested; microphone recording not working
 - SELinux: enforcing in this tree, not yet validated on the device; deep suspend and battery life: not measured

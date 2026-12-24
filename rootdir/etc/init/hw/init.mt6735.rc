@@ -29,6 +29,15 @@ on init
     write /dev/cpuctl/background/cpu.rt_runtime_us 50000
     write /dev/cpuctl/camera-daemon/cpu.rt_runtime_us 50000
 
+    # init.rc copies the online cores into each cpuset. The hotplug driver may
+    # keep only cpu0 online at that point, so ask for all four.
+    write /dev/cpuset/top-app/cpus 0-3
+    write /dev/cpuset/foreground/cpus 0-3
+    write /dev/cpuset/background/cpus 0-3
+    write /dev/cpuset/system-background/cpus 0-3
+    write /dev/cpuset/restricted/cpus 0-3
+    write /dev/cpuset/camera-daemon/cpus 0-3
+
 on early-boot
     # These SPM debug nodes dereference a NULL pcm descriptor when read and
     # panic the kernel. Make them root-only.

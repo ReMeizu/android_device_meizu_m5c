@@ -25,10 +25,7 @@ PRODUCT_PACKAGES += \
     libstdc++.vendor
 
 # Power
-PRODUCT_PACKAGES += \
-    android.hardware.power-service.meizu
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/power/fleet_power.json:$(TARGET_COPY_OUT_VENDOR)/etc/power/fleet_power.json
+include device/meizu/common/power/fleet/product.mk
 
 # Thermal
 PRODUCT_PACKAGES += \
@@ -139,14 +136,9 @@ PRODUCT_COPY_FILES += \
 # Audio policy
 # Android 13 reads only the XML policy. The xi:include targets are copied,
 # not packaged: their prebuilt_etc modules are dropped silently.
-AUDIO_POLICY_CFG_DIR := frameworks/av/services/audiopolicy/config
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
-    $(AUDIO_POLICY_CFG_DIR)/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml \
-    $(AUDIO_POLICY_CFG_DIR)/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
-    $(AUDIO_POLICY_CFG_DIR)/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
-    $(AUDIO_POLICY_CFG_DIR)/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
-    $(AUDIO_POLICY_CFG_DIR)/surround_sound_configuration_5_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/surround_sound_configuration_5_0.xml
+    $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml
+include device/meizu/common/audio/volume-and-routing.mk
 
 # Audio effects
 # Without audio_effects.xml the effects factory falls back to
@@ -313,22 +305,4 @@ PRODUCT_SYSTEM_PROPERTIES += \
     pm.dexopt.inactive=verify \
     pm.dexopt.shared=speed
 
-# Bluetooth profiles (Android 13 com.android.btservices APEX gates every
-# profile on bluetooth.profile.*.enabled).
-PRODUCT_SYSTEM_PROPERTIES += \
-    bluetooth.profile.a2dp.source.enabled=true \
-    bluetooth.profile.asha.central.enabled=true \
-    bluetooth.profile.avrcp.controller.enabled=true \
-    bluetooth.profile.avrcp.target.enabled=true \
-    bluetooth.profile.bas.client.enabled=true \
-    bluetooth.profile.gatt.enabled=true \
-    bluetooth.profile.hfp.ag.enabled=true \
-    bluetooth.profile.hfp.hf.enabled=true \
-    bluetooth.profile.hid.device.enabled=true \
-    bluetooth.profile.hid.host.enabled=true \
-    bluetooth.profile.map.server.enabled=true \
-    bluetooth.profile.opp.enabled=true \
-    bluetooth.profile.pan.nap.enabled=true \
-    bluetooth.profile.pan.panu.enabled=true \
-    bluetooth.profile.pbap.server.enabled=true \
-    bluetooth.profile.sap.server.enabled=true
+include device/meizu/common/bluetooth/profiles.mk

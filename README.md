@@ -52,3 +52,11 @@ Restricted vendor libraries and firmware are separate inputs with their own lice
 
 Based on Android, CyanogenMod / LineageOS and MediaTek device support; contributors are retained in Git history.
 Original copyright and license notices are kept.
+
+## Shared Android 13 sources
+
+Sync [device/meizu/common](https://github.com/ReMeizu/android_device_meizu_common/tree/lineage-20.0)
+with this product. Power HAL code and the standard audio policy includes
+live there. The board keeps its own `configs/power/fleet_power.json`,
+hardware paths and audio policy. The service is built in this device's
+Soong namespace.

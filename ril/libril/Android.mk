@@ -14,7 +14,7 @@ ril_src_files := \
     ril_event.cpp\
     RilSapSocket.cpp \
     ril_service.cpp \
-    sap_service.cpp
+    ../../../common/ril/sap_service.cpp
 
 ril_shared_libs := \
     liblog \
@@ -41,6 +41,9 @@ ril_cflags := -Wno-unused-parameter -DANDROID_SIM_COUNT_2 -DANDROID_MULTI_SIM -D
     -DMTK_RIL_IAA_NO_ROAMING_PROTOCOL
 
 include $(CLEAR_VARS)
+# Compile shared SAP with this module's socket headers and nanopb ABI.
+LOCAL_CPPFLAGS += -DPB_ENABLE_MALLOC
+LOCAL_C_INCLUDES += $(LOCAL_PATH)
 LOCAL_VENDOR_MODULE := true
 LOCAL_SRC_FILES := $(ril_src_files)
 LOCAL_SHARED_LIBRARIES := $(ril_shared_libs)

@@ -36,7 +36,7 @@
 #include <sys/prctl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-#include <libril/ril_ex.h>
+#include <libril/sap_profile.h>
 
 #include <private/android_filesystem_config.h>
 
@@ -55,12 +55,6 @@ extern char ril_service_name[MAX_SERVICE_NAME_LENGTH];
 extern void RIL_register (const RIL_RadioFunctions *callbacks);
 extern void RIL_registerSocket (const RIL_RadioFunctionsSocket *callbacks);
 extern void rilc_thread_pool ();
-
-//extern void RIL_register_socket (RIL_RadioFunctions *(*rilUimInit)
-//	(const struct RIL_Env *, int, char **), RIL_SOCKET_TYPE socketType, int argc, char **argv);
-
-extern void RIL_register_socket (RIL_RadioFunctionsSocket *(*rilUimInit)
-        (const struct RIL_EnvSocket *, int, char **), RIL_SOCKET_TYPE socketType, int argc, char **argv);
 
 extern void RIL_onRequestComplete(RIL_Token t, RIL_Errno e,
 	void *response, size_t responselen);
@@ -177,12 +171,9 @@ int main(int argc, char **argv) {
     char **rilArgv;
     // handle for vendor ril lib
     void *dlHandle;
-    // Pointer to ril init function in vendor ril
-    const RIL_RadioFunctions *(*rilInit)(const struct RIL_Env *, int, char **);
-    const RIL_RadioFunctions *(*rilInitSocket)(const struct RIL_EnvSocket *, int, char **);
-    // Pointer to sap init function in vendor ril
-    //RIL_RadioFunctions *(*rilUimInit)(const struct RIL_Env *, int, char **);
-    RIL_RadioFunctionsSocket *(*rilUimInit)(const struct RIL_EnvSocket *, int, char **);
+    __typeof__(&RIL_Init) rilInit;
+    __typeof__(&RIL_InitSocket) rilInitSocket;
+    SapInit rilUimInit;
     const char *err_str = NULL;
 
     // functions returned by ril init function in vendor ril
@@ -257,7 +248,7 @@ int main(int argc, char **argv) {
 
     RIL_startEventLoop();
 
-    rilInitSocket = (const int(*)(void))dlsym(dlHandle, "RIL_InitSocket");
+    rilInitSocket = (__typeof__(rilInitSocket))dlsym(dlHandle, "RIL_InitSocket");
 
     if (rilInitSocket == NULL) {
 	RLOGD("Vendor RIL do not need socket id!");
@@ -274,9 +265,7 @@ int main(int argc, char **argv) {
     }
 
     dlerror(); // Clear any previous dlerror
-    rilUimInit =
-        (const RIL_RadioFunctionsSocket *(*)(const struct RIL_EnvSocket *, int, char **))
-        dlsym(dlHandle, "RIL_SAP_Init");
+    rilUimInit = (SapInit)dlsym(dlHandle, "RIL_SAP_Init");
     err_str = dlerror();
     if (err_str) {
 	RLOGW("RIL_SAP_Init not defined or exported in %s: %s\n", rilLibPath, err_str);

@@ -60,3 +60,9 @@ with this product. Power HAL code and the standard audio policy includes
 live there. The board keeps its own `configs/power/fleet_power.json`,
 hardware paths and audio policy. The service is built in this device's
 Soong namespace.
+
+## SIM Access Profile
+
+Sync [device/meizu/common](https://github.com/ReMeizu/android_device_meizu_common/tree/lineage-20.0/ril)
+with this project. The shared SIM Access Profile service compiles against
+this tree's own radio interface, socket headers and nanopb configuration.

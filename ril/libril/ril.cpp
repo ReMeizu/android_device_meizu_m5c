@@ -184,11 +184,7 @@ RIL_RadioFunctionsSocket s_callbacksSocket = {0, NULL, NULL, NULL, NULL, NULL};
 static int s_registerCalled = 0;
 
 static pthread_t s_tid_dispatch;
-static pthread_t s_tid_reader;
 static int s_started = 0;
-
-static int s_fdDebug = -1;
-static int s_fdDebug_socket2 = -1;
 
 static int mtk_command_start = 0;
 static int mtk_unsol_start = 0;
@@ -201,41 +197,28 @@ int s_wakelock_count = 0;
 static struct ril_event s_wakeupfd_event;
 
 static pthread_mutex_t s_pendingRequestsMutex = PTHREAD_MUTEX_INITIALIZER;
-static pthread_mutex_t s_writeMutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t s_wakeLockCountMutex = PTHREAD_MUTEX_INITIALIZER;
 static RequestInfo *s_pendingRequests = NULL;
 
 #if (SIM_COUNT >= 2)
 static pthread_mutex_t s_pendingRequestsMutex_socket2  = PTHREAD_MUTEX_INITIALIZER;
-static pthread_mutex_t s_writeMutex_socket2	    = PTHREAD_MUTEX_INITIALIZER;
 static RequestInfo *s_pendingRequests_socket2	  = NULL;
 #endif
 
 #if (SIM_COUNT >= 3)
 static pthread_mutex_t s_pendingRequestsMutex_socket3  = PTHREAD_MUTEX_INITIALIZER;
-static pthread_mutex_t s_writeMutex_socket3	    = PTHREAD_MUTEX_INITIALIZER;
 static RequestInfo *s_pendingRequests_socket3	  = NULL;
 #endif
 
 #if (SIM_COUNT >= 4)
 static pthread_mutex_t s_pendingRequestsMutex_socket4  = PTHREAD_MUTEX_INITIALIZER;
-static pthread_mutex_t s_writeMutex_socket4	    = PTHREAD_MUTEX_INITIALIZER;
 static RequestInfo *s_pendingRequests_socket4	  = NULL;
 #endif
-
-static struct ril_event s_wake_timeout_event;
-static struct ril_event s_debug_event;
 
 static const struct timeval TIMEVAL_WAKE_TIMEOUT = {ANDROID_WAKE_LOCK_SECS,ANDROID_WAKE_LOCK_USECS};
 
 static pthread_mutex_t s_startupMutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t s_startupCond = PTHREAD_COND_INITIALIZER;
-
-static pthread_mutex_t s_dispatchMutex = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t s_dispatchCond = PTHREAD_COND_INITIALIZER;
-
-static RequestInfo *s_toDispatchHead = NULL;
-static RequestInfo *s_toDispatchTail = NULL;
 
 static UserCallbackInfo *s_last_wake_timeout_info = NULL;
 
@@ -488,13 +471,8 @@ extern "C" void RIL_myProxyTimedCallback (RIL_TimedCallback callback, void *para
 extern "C" RILChannelId RIL_myChannelId(RIL_Token t)
 {
     RequestInfo* r = (RequestInfo*)t;
-    //TODO:handle more than 2 sims
-    int cid = r->socket_id;
-    RILChannelId id = RIL_queryMyChannelId(t);
-/*    if (cid == RIL_SOCKET_1)
-	cid = r->pCI->proxyId;
-    else cid = r->pCI->proxyId + RIL_CHANNEL_OFFSET;*/
-    cid = r->cid;
+    [[maybe_unused]] const RILChannelId id = RIL_queryMyChannelId(t);
+    const int cid = r->cid;
 #if VDBG
     RLOGD("RIL_queryMyChannelId:***cid=%d,id=%d,pthread_self()=%lu", cid, (int)id, pthread_self());
 #endif
@@ -504,12 +482,16 @@ extern "C" RILChannelId RIL_myChannelId(RIL_Token t)
 
 extern "C" int RIL_myProxyIdByThread()
 {
-    int cid;
-    int i=0;
-    while ((threadPid[i].pthread != pthread_self()) && (i < MAX_RIL_CHANNELS))
-	i++;
-    cid = (i < MAX_RIL_CHANNELS)? threadPid[i].cid : -1;
-    i = RIL_queryMyProxyIdByThread();
+#if VDBG
+    int cid = -1;
+    for (int j = 0; j < MAX_RIL_CHANNELS; ++j) {
+        if (threadPid[j].pthread == pthread_self()) {
+            cid = threadPid[j].cid;
+            break;
+        }
+    }
+#endif
+    int i = RIL_queryMyProxyIdByThread();
     int dispatchChannelId = forgeGetDispatchChannel();
 
     if (((i < 0) || (i >= MAX_RIL_CHANNELS)) && (dispatchChannelId >= 0)
@@ -568,7 +550,6 @@ int isInitialAttachAPN(const char *requestedApn, const char * protocol,
 #endif
     // Check if current IA property is different with what we want to set
     char apnParameter[PROPERTY_VALUE_MAX * 2] = { 0 };
-    int canHandleIms = 0;
     if (password == NULL || strlen(password) == 0) {
 	char iccid[PROPERTY_VALUE_MAX] = { 0 };
 	property_get(PROPERTY_ICCID_SIM[0], iccid, "");
@@ -1002,10 +983,10 @@ void my_dequeue(int slot, RILChannelId cid)
 
 void my_enqueue(int request, void *buf, size_t buflen, BUF_FMTS bf, RequestInfo *pRI)
 {
-    ProxyReqInfo *p = NULL;
     RIL_SOCKET_ID socket_id = pRI->socket_id;
-    RILChannelId proxyId = pRI->pCI->proxyId;
 #ifdef RIL_CHANNEL_QUEUING
+    ProxyReqInfo *p = NULL;
+    RILChannelId proxyId = pRI->pCI->proxyId;
     int slot = 0;
     bool pending = false, nullp = false;
 
@@ -1158,7 +1139,8 @@ done:
 #include <unistd.h>
 #include <private/android_filesystem_config.h>
 
-#define RIL_REQUEST_AT_COMMAND_WITH_PROXY 2106
+// The MAL socket uses 2106. The public MTK request with a similar name is 2130.
+static constexpr int kMalAtCommandWithProxy = 2106;
 
 #define MAL_SOCKET_NAME     "rild-mal"
 #define MAL_HEADER_BYTES    16      /* header_size + sim_id + request_id + serial */
@@ -1511,7 +1493,7 @@ static const char *malCmdName(const char *cmd, char *out, size_t n) {
 
 static void malDispatch(uint32_t simId, uint32_t requestId, uint32_t serial,
         const uint8_t *payload, size_t payloadLen) {
-    if (requestId != RIL_REQUEST_AT_COMMAND_WITH_PROXY) {
+    if (requestId != kMalAtCommandWithProxy) {
         /* Everything else MAL can ask for -- the data-call pair and the OEM
          * hooks -- belongs to the PDN half of this work and is not wired yet.
          * Answering GENERIC_FAILURE keeps the client's matching intact instead
@@ -1611,7 +1593,7 @@ static void malDispatch(uint32_t simId, uint32_t requestId, uint32_t serial,
         mtkChannelLock(chan);
         /* Deliberately NOT CALL_ONREQUEST: that macro now takes the same
          * mutex, and it is not recursive. */
-        s_callbacksSocket.onRequest(RIL_REQUEST_AT_COMMAND_WITH_PROXY,
+        s_callbacksSocket.onRequest(kMalAtCommandWithProxy,
                                     cmd, cmdLen + 1, pRI, pRI->socket_id);
         mtkChannelUnlock(chan);
 
@@ -1804,8 +1786,6 @@ extern "C" void RIL_setcallbacks (const RIL_RadioFunctionsSocket *callbacks) {
 
 extern "C" void
 RIL_register (const RIL_RadioFunctions *callbacks) {
-    int ret;
-    int flags;
 
     RLOGI("SIM_COUNT: %d", SIM_COUNT);
 
@@ -1869,9 +1849,6 @@ RIL_register (const RIL_RadioFunctions *callbacks) {
 
 extern "C" void
 RIL_registerSocket (const RIL_RadioFunctionsSocket *callbacks) {
-    int ret;
-    int flags;
-    int i = 0;
 
     RLOGI("SIM_COUNT: %d", SIM_COUNT);
 
@@ -1930,39 +1907,6 @@ RIL_registerSocket (const RIL_RadioFunctionsSocket *callbacks) {
 
     radio::registerService(&s_callbacksSocket, s_commands);
     RLOGI("RILHIDL called registerService");
-}
-
-extern "C" void
-RIL_register_socket (RIL_RadioFunctions *(*Init)(const struct RIL_Env *, int, char **),
-	RIL_SOCKET_TYPE socketType, int argc, char **argv) {
-
-    RIL_RadioFunctions* UimFuncs = NULL;
-
-    if(Init) {
-	UimFuncs = Init(&RilSapSocket::uimRilEnv, argc, argv);
-
-	switch(socketType) {
-	    case RIL_SAP_SOCKET:
-		RilSapSocket::initSapSocket(RIL1_SERVICE_NAME, UimFuncs);
-
-#if (SIM_COUNT >= 2)
-		RilSapSocket::initSapSocket(RIL2_SERVICE_NAME, UimFuncs);
-#endif
-
-#if (SIM_COUNT >= 3)
-		RilSapSocket::initSapSocket(RIL3_SERVICE_NAME, UimFuncs);
-#endif
-
-#if (SIM_COUNT >= 4)
-		RilSapSocket::initSapSocket(RIL4_SERVICE_NAME, UimFuncs);
-#endif
-		break;
-	    default:;
-	}
-
-	RLOGI("RIL_register_socket: calling registerService");
-	sap::registerService(UimFuncs);
-    }
 }
 
 // Check and remove RequestInfo if its a response and not just ack sent back
@@ -2026,9 +1970,7 @@ checkAndDequeueRequestInfoIfAck(struct RequestInfo *pRI, bool isAck) {
 extern "C" void
 RIL_onRequestAck(RIL_Token t) {
     RequestInfo *pRI;
-    int ret;
 
-    size_t errorOffset;
     RIL_SOCKET_ID socket_id = RIL_SOCKET_1;
 
     pRI = (RequestInfo *)t;
@@ -2063,7 +2005,6 @@ extern "C" void
 RIL_onRequestComplete(RIL_Token t, RIL_Errno s_e, void *s_response, size_t s_responselen) {
     RequestInfo *pRI;
     int ret;
-    size_t errorOffset;
     RIL_SOCKET_ID socket_id = RIL_SOCKET_1;
     RIL_Errno e = s_e;
     void *response = s_response;

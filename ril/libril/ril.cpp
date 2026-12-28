@@ -172,7 +172,6 @@ extern "C" int RIL_queryMyProxyIdByThread();
 extern "C" int isRequestTokFromMal(RIL_Token t);
 extern void RIL_startRILProxys();
 // replaced in mtk-ril
-extern "C" void getIaCache(char* cache);
 // see what it is doing
 extern void enqueue(RequestInfo* pRI, void *buffer, size_t buflen,
 		    UserCallbackInfo* pUCI, RIL_SOCKET_ID socket_id);
@@ -512,61 +511,6 @@ extern "C"
 int isRequestTokFromMal(RIL_Token t)
 {
     RLOGD("isRequestTokFromMal:token:%p", t);
-    return 0;
-}
-
-static char PROPERTY_ICCID_SIM[SIM_COUNT][16] =
-{
-    "ril.iccid.sim1",
-#if (SIM_COUNT > 1)
-    "ril.iccid.sim2",
-#if (SIM_COUNT > 2)
-    "ril.iccid.sim3",
-#if (SIM_COUNT > 3)
-    "ril.iccid.sim4"
-#endif
-#endif
-#endif
-};
-
-struct RILChannelCtx;
-extern "C"
-int isInitialAttachAPN(const char *requestedApn, const char * protocol,
-		int authType, const char *username, const char* password, RILChannelCtx *pChannel)
-{
-    char iaProperty[PROPERTY_VALUE_MAX * 2] = { 0 };
-    getIaCache(iaProperty);
-    /* IaCache and apnParameter start with the ICCID: only whether they are
-     * set and whether they match goes to the log. */
-    RLOGD("[RILData_GSM_IRAT]: isInitialAttachApn IaCache %s",
-          iaProperty[0] != '\0' ? "set" : "empty");
-    if (strlen(iaProperty) == 0) {
-	// No initial attach APN, return false.
-	return 0;
-    }
-#if VDBG
-    RLOGD("isInitialAttachApn: reqApn:%s, ptcol:%s, authT:%d, uname:%s, pw:%s",
-		requestedApn, protocol, authType, username, password);
-#endif
-    // Check if current IA property is different with what we want to set
-    char apnParameter[PROPERTY_VALUE_MAX * 2] = { 0 };
-    if (password == NULL || strlen(password) == 0) {
-	char iccid[PROPERTY_VALUE_MAX] = { 0 };
-	property_get(PROPERTY_ICCID_SIM[0], iccid, "");
-	sprintf(apnParameter, "%s,%s,%d,%s,0,%s", iccid, protocol,
-			authType, username, requestedApn);
-    } else {
-	//when password is set, iccid is not recorded, so we do not need to compare iccid
-	printf(apnParameter, "%s,%s,%d,%s,0,%s", "", protocol,
-			authType, username, requestedApn);
-    }
-
-    int same = strcmp(apnParameter, iaProperty) == 0;
-    RLOGD("[RILData_GSM_IRAT]: isInitialAttachApn apnParameter %s IaCache",
-          same ? "matches" : "differs from");
-    if (same || strcmp(requestedApn, "ctnet") == 0) {
-	return 1;
-    }
     return 0;
 }
 

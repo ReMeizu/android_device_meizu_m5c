@@ -61,8 +61,8 @@ live there. The board keeps its own `configs/power/fleet_power.json`,
 hardware paths and audio policy. The service is built in this device's
 Soong namespace.
 
-## SIM Access Profile
+## Radio service
 
-Sync [device/meizu/common](https://github.com/ReMeizu/android_device_meizu_common/tree/lineage-20.0/ril)
-with this project. The shared SIM Access Profile service compiles against
-this tree's own radio interface, socket headers and nanopb configuration.
+The [HIDL 1.0 module rules and daemon](https://github.com/ReMeizu/android_device_meizu_common/tree/lineage-20.0/ril/mtk)
+are shared by M5c and M3 Note. Sync the matching common tree. Each
+product keeps its own modem headers, vendor libraries and callback layout.
